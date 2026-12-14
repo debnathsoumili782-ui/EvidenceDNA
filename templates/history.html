@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Investigation History | EvidenceDNA</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='history.css') }}">
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION BAR -->
+
+    <header class="navbar">
+
+        <div class="logo">
+
+            <svg class="fingerprint"
+                 viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+
+                <path d="M7 29C7 15 18 5 32 5S57 16 57 30"/>
+                <path d="M7 37V33"/>
+                <path d="M12 47C14 41 13 35 13 30C13 19 21 11 32 11S51 19 51 31V39"/>
+                <path d="M18 53C21 44 19 36 19 31C19 23 24 17 32 17S45 23 45 31C45 39 46 46 49 50"/>
+                <path d="M24 58C28 49 25 39 25 32C25 27 27 23 32 23S39 27 39 32C39 42 40 50 43 56"/>
+                <path d="M31 60C34 50 31 42 31 32C31 29 33 29 33 32"/>
+                <path d="M37 59C35 53 35 46 35 40"/>
+                <path d="M55 45L56 49"/>
+                <path d="M9 43L8 45"/>
+
+            </svg>
+
+            <div>Evidence<span>DNA</span></div>
+
+        </div>
+
+
+        <nav class="nav-menu">
+
+            <a href="/" class="nav-link">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     aria-hidden="true">
+
+                    <path d="M3 10L12 3L21 10"/>
+                    <path d="M5 9V21H19V9"/>
+                    <path d="M9 21V14H15V21"/>
+
+                </svg>
+
+                <span>Home</span>
+
+            </a>
+
+
+            <a href="/#investigate" class="nav-link">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     aria-hidden="true">
+
+                    <circle cx="11" cy="11" r="5"/>
+                    <path d="M15 15L21 21"/>
+                    <path d="M3 7V3H7M17 3H21V7"/>
+
+                </svg>
+
+                <span>Investigate</span>
+
+            </a>
+
+
+            <a href="/#features" class="nav-link">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     aria-hidden="true">
+
+                    <path d="M12 2L22 7L12 12L2 7Z"/>
+                    <path d="M2 12L12 17L22 12"/>
+                    <path d="M2 17L12 22L22 17"/>
+
+                </svg>
+
+                <span>Features</span>
+
+            </a>
+
+
+            <a href="/history"
+               class="nav-link active"
+               aria-current="page">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M3 12a9 9 0 1 0 9-9
+                             9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+
+                    <path d="M3 3v5h5"/>
+                    <path d="M12 7v5l4 2"/>
+
+                </svg>
+
+                <span>History</span>
+
+            </a>
+
+        </nav>
+
+    </header>
+
+
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="history-dashboard">
+
+        <section class="history-heading">
+
+            <div class="tagline">
+                DIGITAL EVIDENCE ARCHIVE
+            </div>
+
+            <h1>Investigation History</h1>
+
+            <p>
+                Track, revisit and explore your
+                previous investigations.
+            </p>
+            <nav class="history-mode-tabs"
+                 aria-label="Investigation history">
+
+                <a href="/history"
+                   class="history-mode-tab active"
+                   aria-current="page">
+
+                    <span>Single Investigations</span>
+
+                </a>
+
+                <a href="/paragraph-history"
+                   class="history-mode-tab">
+
+                    <span>Paragraph Investigations</span>
+
+                </a>
+
+            </nav>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+
+
+        <section class="dashboard-stats">
+
+            <div class="metric-card metric-total">
+                <span>Total Investigations</span>
+                <h2 id="total-investigations">0</h2>
+                <small>Recorded investigations</small>
+            </div>
+
+            <div class="metric-card metric-unique">
+                <span>Unique Fingerprints</span>
+                <h2 id="total-fingerprints">0</h2>
+                <small>Distinct claim signatures</small>
+            </div>
+
+            <div class="metric-card metric-supported">
+                <span>Supported Claims</span>
+                <h2 id="supported-investigations">0</h2>
+                <small>Supported by evidence</small>
+            </div>
+
+            <div class="metric-card metric-contradicted">
+                <span>Contradicted Claims</span>
+                <h2 id="contradicted-investigations">0</h2>
+                <small>Contradicted by evidence</small>
+            </div>
+
+            <div class="metric-card metric-mixed">
+                <span>Mixed Evidence</span>
+                <h2 id="mixed-investigations">0</h2>
+                <small>Conflicting evidence</small>
+            </div>
+
+            <div class="metric-card metric-insufficient">
+                <span>Insufficient Evidence</span>
+                <h2 id="insufficient-investigations">0</h2>
+                <small>Not enough reliable evidence</small>
+            </div>
+
+            <div class="metric-card metric-pending">
+                <span>Pending Investigations</span>
+                <h2 id="pending-investigations">0</h2>
+                <small>Awaiting investigation</small>
+            </div>
+
+            <div class="metric-card metric-unavailable">
+                <span>Verification Unavailable</span>
+                <h2 id="unavailable-investigations">0</h2>
+                <small>Verification not completed</small>
+            </div>
+
+        </section>
+
+
+
+        <!-- SEARCH TOOLBAR -->
+
+        <section class="history-toolbar">
+
+            <input type="search"
+                   id="history-search"
+                   aria-label="Search investigations"
+                   placeholder="Search by claim, ID or fingerprint...">
+
+            <select id="verdict-filter"
+                    aria-label="Filter by verdict">
+
+                <option value="all">
+                    All Investigations
+                </option>
+
+                <option value="Supported">
+                    Supported
+                </option>
+
+                <option value="Contradicted">
+                    Contradicted
+                </option>
+
+                <option value="Mixed Evidence">
+                    Mixed Evidence
+                </option>
+
+                <option value="Insufficient Evidence">
+                    Insufficient Evidence
+                </option>
+
+                <option value="Awaiting source investigation">
+                    Pending
+                </option>
+
+                <option value="Verification unavailable">
+                    Verification Unavailable
+                </option>
+
+            </select>
+
+            <button id="refresh-history">
+                <span class="refresh-icon">⟳</span>
+                Refresh
+            </button>
+
+            <a href="/#investigate" class="new-investigation">
+                + New Investigation
+            </a>
+
+        </section>
+
+
+        <!-- HISTORY RECORDS -->
+
+        <section id="history-list" aria-live="polite">
+
+            <p class="empty-history">
+                Loading investigation records...
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <p>EvidenceDNA | Version 0.1.0</p>
+
+        <p>Developed by Soumili Debnath</p>
+
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='history.js') }}"></script>
+
+</body>
+
+</html>

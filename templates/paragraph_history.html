@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        EvidenceDNA | Paragraph History
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='history.css') }}">
+
+</head>
+
+<body class="paragraph-history-page">
+
+    <main class="pb-history-wrapper">
+
+        <!-- BRAND HEADER -->
+
+        <header class="pb-history-header">
+
+            <a href="/" class="pb-history-brand">
+
+                <img
+                    src="{{ url_for('static', filename='logo.png') }}"
+                    alt="EvidenceDNA Logo">
+
+                <span>
+                    Evidence<span>DNA</span>
+                </span>
+
+            </a>
+
+            <a href="/" class="pb-action-link">
+                Back to Home
+            </a>
+
+        </header>
+
+
+        <!-- PAGE TITLE -->
+
+        <h1 class="pb-history-title">
+            Investigation History
+        </h1>
+
+        <p class="pb-history-subtitle">
+            Explore your consolidated paragraph investigations.
+        </p>
+
+
+        <!-- HISTORY TABS -->
+
+        <nav class="history-mode-tabs"
+             aria-label="Investigation history">
+
+            <a href="/history"
+               class="history-mode-tab">
+
+                Single Investigations
+
+            </a>
+
+            <a href="/paragraph-history"
+               class="history-mode-tab active"
+               aria-current="page">
+
+                Paragraph Investigations
+
+            </a>
+
+        </nav>
+
+
+        <!-- TOTAL REPORT COUNT -->
+
+        <div class="pb-history-total">
+
+            <strong>{{ reports | length }}</strong>
+
+            <span>Saved Paragraph Reports</span>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <input type="search"
+               id="pb-search"
+               class="pb-history-search"
+               placeholder="Search paragraph, report ID or language..."
+               aria-label="Search paragraph reports">
+
+
+        <p id="pb-history-message"
+           role="status"
+           aria-live="polite"></p>
+
+
+        <!-- SAVED REPORTS -->
+
+        <div id="pb-history-list">
+
+            {% for report in reports %}
+
+            <article class="pb-history-card">
+
+                <div class="pb-card-header">
+
+                    <h2>{{ report.report_id }}</h2>
+
+                    <span class="pb-language">
+
+                        {{ report.language }}
+
+                        ·
+
+                        {{ report.total_claims }} Claims
+
+                    </span>
+
+                </div>
+
+                <p class="pb-original-paragraph">
+
+                    {{ report.paragraph }}
+
+                </p>
+
+                <div class="pb-fingerprint">
+
+                    <small>
+                        SHA-256 PARAGRAPH FINGERPRINT
+                    </small>
+
+                    <code>{{ report.paragraph_hash }}</code>
+
+                </div>
+
+                <p class="pb-created-at">
+
+                    Created: {{ report.created_at }}
+
+                </p>
+
+
+                <!-- REPORT ACTIONS -->
+
+                <div class="pb-card-actions">
+
+                    <a href="/paragraph-report/{{ report.id }}"
+                       class="pb-action-link"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        View Full Report
+
+                    </a>
+
+                    <a href="/api/paragraph-reports/{{ report.id }}/pdf"
+                       class="pb-action-link">
+
+                        ↓ Download PDF
+
+                    </a>
+
+                    <button type="button"
+                            class="pb-action-link pb-delete-btn"
+                            data-report-id="{{ report.id }}">
+
+                        Delete Report
+
+                    </button>
+
+                </div>
+
+            </article>
+
+            {% else %}
+
+            <div class="pb-empty-state">
+
+                <h2>No Paragraph Investigations Yet</h2>
+
+                <p>
+                    Generate your first consolidated report
+                    from Paragraph Analysis.
+                </p>
+
+                <a href="/#investigate"
+                   class="pb-action-link">
+
+                    Start an Investigation
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+
+    <script src="{{ url_for('static', filename='paragraph-history.js') }}"
+            defer></script>
+
+</body>
+
+</html>

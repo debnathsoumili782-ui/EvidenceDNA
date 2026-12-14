@@ -1,0 +1,618 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        EvidenceDNA | {{ report.report_id }}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='paragraph-report.css') }}">
+
+</head>
+
+<body>
+
+<main class="pr-wrapper">
+
+    {% set summary = report.summary %}
+
+    {% set total = summary.total_claims %}
+
+
+    <!-- BRAND HEADER -->
+
+    <header class="pr-header">
+
+        <a href="/" class="pr-brand">
+
+            <img
+                src="{{ url_for('static', filename='logo.png') }}"
+                alt="EvidenceDNA Logo">
+
+            <span>Evidence<span>DNA</span></span>
+
+        </a>
+
+        <a href="/paragraph-history"
+           class="pr-button">
+
+            ← Back to Paragraph History
+
+        </a>
+
+        <a href="/api/paragraph-reports/{{ report.paragraph_id }}/pdf"
+           class="pr-button pr-pdf-button">
+
+            ↓ Download Consolidated PDF
+
+        </a>
+    </header>
+
+
+    <!-- REPORT TITLE -->
+
+    <section class="pr-hero">
+
+        <span class="pr-eyebrow">
+            DIGITAL INFORMATION FORENSICS
+        </span>
+
+        <h1>Consolidated Forensic Report</h1>
+
+        <p>
+            Multilingual evidence analysis and
+            factual claim investigation.
+        </p>
+
+        <div class="pr-meta">
+
+            <span>{{ report.report_id }}</span>
+
+            <span>{{ report.language }}</span>
+
+            <span>{{ total }} Claims</span>
+
+        </div>
+
+        <p class="pr-date">
+
+            Created: {{ report.created_at }}
+
+        </p>
+
+    </section>
+
+
+    <!-- VERDICT STATISTICS -->
+
+    <section class="pr-section">
+
+        <h2>01. Investigation Overview</h2>
+
+        <div class="pr-stats">
+
+            {% for label, value, type in [
+
+                ("Total Claims", total, "teal"),
+
+                ("Supported", summary.supported, "green"),
+
+                ("Contradicted", summary.contradicted, "red"),
+
+                ("Mixed Evidence", summary.mixed_evidence, "yellow"),
+
+                ("Insufficient Evidence", summary.insufficient_evidence, "gray"),
+
+                ("Corrections Available", summary.corrections_available, "purple")
+
+            ] %}
+
+            <div class="pr-stat {{ type }}">
+
+                <strong>{{ value }}</strong>
+
+                <span>{{ label }}</span>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- VERDICT DISTRIBUTION CHART -->
+
+        <h3 class="pr-subheading">
+            Verdict Distribution
+        </h3>
+
+        {% if total > 0 %}
+
+        {% set supported_angle =
+            summary.supported / total * 360 %}
+
+        {% set contradicted_angle =
+            (summary.supported + summary.contradicted)
+            / total * 360 %}
+
+        {% set mixed_angle =
+            (summary.supported + summary.contradicted
+            + summary.mixed_evidence)
+            / total * 360 %}
+
+        <div class="pr-chart-layout">
+
+            <div class="pr-donut"
+
+                 role="img"
+
+                 aria-label="Verdict distribution chart"
+
+                 style="background: conic-gradient(
+
+                    #4ade80 0deg {{ supported_angle }}deg,
+
+                    #f87171 {{ supported_angle }}deg
+                    {{ contradicted_angle }}deg,
+
+                    #fbbf24 {{ contradicted_angle }}deg
+                    {{ mixed_angle }}deg,
+
+                    #64748b {{ mixed_angle }}deg 360deg
+
+                 );">
+
+                <div class="pr-donut-center">
+
+                    <strong>{{ total }}</strong>
+
+                    <span>Claims</span>
+
+                </div>
+
+            </div>
+
+
+            <div class="pr-chart-legend">
+
+                {% for label, value, type in [
+
+                    ("Supported", summary.supported, "green"),
+
+                    ("Contradicted", summary.contradicted, "red"),
+
+                    ("Mixed Evidence", summary.mixed_evidence, "yellow"),
+
+                    ("Insufficient Evidence", summary.insufficient_evidence, "gray")
+
+                ] %}
+
+                <div class="pr-legend-row">
+
+                    <i class="{{ type }}"></i>
+
+                    <span>{{ label }}</span>
+
+                    <strong>
+
+                        {{ (value / total * 100) | round(1) }}%
+
+                    </strong>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <div class="pr-reference-summary">
+
+            <span>
+
+                {{ summary.total_source_references }}
+                Source References
+
+            </span>
+
+            <span>
+
+                {{ summary.unique_source_urls }}
+                Unique Source URLs
+
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ORIGINAL PARAGRAPH -->
+
+    <section class="pr-section">
+
+        <h2>02. Original Investigated Paragraph</h2>
+
+        <div class="pr-paragraph" dir="auto">{{ report.original_paragraph }}</div>
+
+        <div class="pr-fingerprint">
+
+            <small>
+                SHA-256 PARAGRAPH FINGERPRINT
+            </small>
+
+            <code>{{ report.paragraph_hash }}</code>
+
+        </div>
+
+
+        {% if report.has_more %}
+
+        <p class="pr-notice">
+
+            Additional claims may exist beyond
+            the extraction limit.
+
+        </p>
+
+        {% endif %}
+
+
+        {% if report.rejected_claims > 0 %}
+
+        <p class="pr-notice">
+
+            {{ report.rejected_claims }}
+            extracted claims could not be validated.
+
+        </p>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- INDIVIDUAL CLAIM ANALYSIS -->
+
+    <section class="pr-section">
+
+        <h2>03. Individual Claim Analysis</h2>
+
+        {% for claim in report.claims %}
+
+        {% set colors = {
+
+            "Supported": "green",
+
+            "Contradicted": "red",
+
+            "Mixed Evidence": "yellow",
+
+            "Insufficient Evidence": "gray"
+
+        } %}
+
+        <article class="pr-claim-card">
+
+            <div class="pr-claim-header">
+
+                <span class="pr-eyebrow">
+
+                    CLAIM {{ "%02d" | format(claim.claim_number) }}
+
+                    · {{ claim.report_id }}
+
+                </span>
+
+                <span class="pr-verdict
+                      {{ colors.get(claim.status, 'gray') }}">
+
+                    {{ claim.status }}
+
+                </span>
+
+            </div>
+
+
+            <h3 class="pr-claim-text" dir="auto">
+
+                {{ claim.original_claim }}
+
+            </h3>
+
+            {% if claim.english_claim != claim.original_claim %}
+
+            <p class="pr-translation">
+
+                {{ claim.english_claim }}
+
+            </p>
+
+            {% endif %}
+
+
+            <div class="pr-claim-metrics">
+
+                <span>
+
+                    {{ claim.total_sources }} Sources
+
+                </span>
+
+                <span class="green">
+
+                    {{ claim.supporting_sources }} Supporting
+
+                </span>
+
+                <span class="red">
+
+                    {{ claim.contradicting_sources }} Contradicting
+
+                </span>
+
+            </div>
+
+
+            <!-- EVIDENCE-BACKED CORRECTION -->
+
+            {% if claim.correction %}
+
+            {% set correction =
+                claim.correction.primary_correction %}
+
+            <div class="pr-correction">
+
+                <h4>EVIDENCE-BACKED CORRECTION</h4>
+
+                <p dir="auto">
+
+                    {{ correction.suggested_correction
+                       or "Review the contradicting evidence below." }}
+
+                </p>
+
+                <small>ORIGINAL EVIDENCE QUOTATION</small>
+
+                <blockquote dir="auto">
+
+                    {{ correction.evidence_quote }}
+
+                </blockquote>
+
+                <p class="pr-source-info">
+
+                    Source: {{ correction.publisher }}
+
+                    | {{ correction.category }}
+
+                </p>
+
+                {% if correction.source_url and
+                      (correction.source_url.startswith('https://')
+                      or correction.source_url.startswith('http://')) %}
+
+                <a href="{{ correction.source_url }}"
+
+                   class="pr-button"
+
+                   target="_blank"
+
+                   rel="noopener noreferrer">
+
+                    View Evidence Source ↗
+
+                </a>
+
+                {% endif %}
+
+                <p class="pr-disclaimer">
+
+                    AI-suggested correction based on
+                    retrieved evidence.
+                    Not independently verified.
+
+                </p>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- CLAIM FINGERPRINT -->
+
+            <div class="pr-fingerprint">
+
+                <small>SHA-256 CLAIM FINGERPRINT</small>
+
+                <code>
+
+                    {{ claim.claim_fingerprint or "Unavailable" }}
+
+                </code>
+
+            </div>
+
+
+            <!-- SOURCE EVIDENCE -->
+
+            <details class="pr-source-details">
+
+                <summary>
+
+                    View Source Evidence
+                    ({{ claim.total_sources }})
+
+                </summary>
+
+                {% for source in claim.sources %}
+
+                <div class="pr-source-card">
+
+                    <div class="pr-source-header">
+
+                        <span>
+
+                            SRC-{{ "%02d" | format(source.source_id) }}
+
+                        </span>
+
+                        <span class="pr-source-classification">
+
+                            {{ source.classification }}
+
+                        </span>
+
+                    </div>
+
+                    <h4 dir="auto">{{ source.title }}</h4>
+
+                    <p class="pr-source-info">
+
+                        {{ source.publisher }}
+
+                        · {{ source.category }}
+
+                        · Weight: {{ source.credibility_weight }}
+
+                    </p>
+
+                    {% if source.reason %}
+
+                    <p class="pr-reason" dir="auto">
+
+                        {{ source.reason }}
+
+                    </p>
+
+                    {% endif %}
+
+
+                    {% if source.evidence_quote %}
+
+                    <blockquote dir="auto">
+
+                        {{ source.evidence_quote }}
+
+                    </blockquote>
+
+                    {% endif %}
+
+
+                    {% if source.url and
+                          (source.url.startswith('https://')
+                          or source.url.startswith('http://')) %}
+
+                    <a href="{{ source.url }}"
+
+                       class="pr-source-link"
+
+                       target="_blank"
+
+                       rel="noopener noreferrer">
+
+                        Visit Original Source ↗
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </details>
+
+
+            <a href="/report/{{ claim.investigation_id }}"
+
+               class="pr-button"
+
+               target="_blank"
+
+               rel="noopener">
+
+                View Individual Investigation ↗
+
+            </a>
+
+        </article>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- METHODOLOGY AND LIMITATIONS -->
+
+    <section class="pr-section">
+
+        <h2>04. Methodology & Limitations</h2>
+
+        <p class="pr-methodology">
+
+            {{ report.methodology }}
+
+        </p>
+
+        <ul class="pr-limitations">
+
+            {% for limitation in report.limitations %}
+
+            <li>{{ limitation }}</li>
+
+            {% endfor %}
+
+        </ul>
+
+    </section>
+
+
+    <!-- REPORT FOOTER -->
+
+    <footer class="pr-footer">
+
+        <img
+            src="{{ url_for('static', filename='logo.png') }}"
+            alt="EvidenceDNA">
+
+        <strong>EvidenceDNA</strong>
+
+        <p>
+
+            Intelligent Information Forensics
+
+        </p>
+
+        <span>
+
+            Consolidated Report · {{ report.report_id }}
+
+        </span>
+
+        <p>
+
+            Automated evidence analysis,
+            not an independent factual certification.
+
+        </p>
+
+    </footer>
+
+</main>
+
+</body>
+
+</html>

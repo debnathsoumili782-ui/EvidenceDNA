@@ -1,0 +1,66 @@
+
+# =====================================
+# EVIDENCEDNA - GIT IGNORE
+# =====================================
+
+# Environment Variables and API Secrets
+.env
+.env.*
+!.env.example
+
+# Python Virtual Environments
+.venv/
+venv/
+env/
+
+# Python Cache and Compiled Files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# PyCharm and IDE Configuration
+.idea/
+.vscode/
+
+# SQLite Database Files
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Local Investigation Data
+data/*
+!data/.gitkeep
+
+# Generated PDF Reports
+EvidenceDNA_*.pdf
+Bengali_Font_Test.pdf
+new.pdf
+pdf_font_check.py
+
+# Testing and Coverage Files
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Logs and Temporary Files
+*.log
+*.tmp
+*.bak
+
+# Build and Distribution Files
+build/
+dist/
+*.egg-info/
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
