@@ -1,3 +1,4 @@
 Flask
 python-dotenv
 reportlab[shaping]>=4.4.10,<6
+gunicorn
