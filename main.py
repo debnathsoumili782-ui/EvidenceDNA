@@ -8,7 +8,12 @@ from core.ai_verification import (
     verify_claim,
     GeminiAPIError
 )
-from core.claim_extraction import extract_claims
+from core.claim_extraction import (
+    extract_claims,
+    translate_search_claim
+)
+
+import re
 import hashlib
 import sqlite3
 from core.database import delete_investigation
@@ -138,6 +143,40 @@ def analyze():
 
 
     # =====================================
+    # AUTOMATIC BILINGUAL SEARCH
+    # =====================================
+
+    translation_warning = None
+
+    if (
+
+        re.search(r"[\u0980-\u09FF]", claim)
+
+        and search_claim.casefold() == claim.casefold()
+
+    ):
+
+        try:
+
+            search_claim = translate_search_claim(
+                claim
+            )
+
+        except Exception:
+
+            app.logger.warning(
+                "Automatic search translation unavailable."
+            )
+
+            search_claim = claim
+
+            translation_warning = (
+                "English search translation unavailable. "
+                "Using original-language search."
+            )
+
+
+    # =====================================
     # CLAIM FINGERPRINT
     # =====================================
 
@@ -206,9 +245,15 @@ def analyze():
         "sources", []
     )
 
-    discovery_warnings = discovery_result.get(
-        "errors", []
+    discovery_warnings = list(
+        discovery_result.get("errors") or []
     )
+
+    if translation_warning:
+
+        discovery_warnings.append(
+            translation_warning
+        )
 
     discovery_error = None
 
