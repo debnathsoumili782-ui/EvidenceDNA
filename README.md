@@ -9,6 +9,18 @@ Unlike conventional fact-checking tools, EvidenceDNA combines AI-assisted verifi
 
 ---
 
+## Live Demo
+
+[Launch EvidenceDNA](https://evidencedna.onrender.com/)
+
+Access: Password-protected portfolio demonstration.
+Credentials are available upon request.
+
+Hosted on Render's free tier. Cold starts may occur,
+and investigation history is not permanently retained.
+
+---
+
 ## Technology Stack
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
