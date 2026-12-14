@@ -915,11 +915,41 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Selected claim verification completed.";
             }
 
+
         } finally {
 
             setBusy(false);
+
         }
+
+        // AUTOMATIC CONSOLIDATED REPORT SAVING
+
+        if (
+
+            claims.length > 0 &&
+            paragraphRun &&
+            !savedParagraphReport &&
+
+            claims.every(claim =>
+                claim.finished &&
+                claim.report?.report_saved === true &&
+                Number.isInteger(
+                    claim.report?.investigation_id
+                ) &&
+                claim.report.investigation_id > 0
+            )
+
+        ) {
+
+            await saveConsolidatedReport();
+
+        }
+
     }
+
+
+    // EVENT LISTENERS
+
 
 
     // EVENT LISTENERS
